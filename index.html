@@ -1,0 +1,319 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabDesk</title>
+<style>
+  :root{
+    --blue:#0d6efd; --blue-dark:#0b5ed7;
+    --text:#1f2937; --muted:#6b7280;
+    --bg:#ffffff; --border:#e5e7eb; /* light ash */
+    --green:#22c55e; --green-dark:#16a34a;
+    --red:#ef4444; --red-dark:#dc2626;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#fff;color:var(--text)}
+
+  /* Header */
+  .site-header{background:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .header-inner{max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .brand{margin:0;color:#fff;font-size:22px;letter-spacing:.3px}
+  .container{max-width:1100px;margin:0 auto;padding:20px}
+
+  /* Buttons */
+  .btn{border:none;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;transition:transform .06s,background-color .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-primary:hover{background:var(--blue-dark)}
+  .btn-success{background:var(--green);color:#fff}
+  .btn-success:hover{background:var(--green-dark)}
+  .btn-danger{background:var(--red);color:#fff}
+  .btn-danger:hover{background:var(--red-dark)}
+  .btn-muted{background:#9ca3af;color:#fff}
+  .btn-muted:hover{background:#6b7280}
+  .btn-outline{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+  .btn-outline:hover{background:rgba(13,110,253,.06)}
+
+  /* Inputs */
+  .input{padding:10px 12px;border:2px solid #d1d5db;border-radius:10px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+  .input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(13,110,253,.15)}
+
+  /* Search area */
+  .label{display:block;margin-bottom:8px;font-weight:600}
+  .row{display:flex;gap:10px;align-items:center}
+  .row-col{display:flex;flex-direction:column;gap:10px}
+
+  /* Card */
+  .card{border:1px solid var(--border);border-radius:14px;background:#fff;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.04);margin-bottom:16px}
+
+  /* Table */
+  .table-wrap{overflow:auto;border-radius:14px;border:1px solid var(--border);background:#fff}
+  table{width:100%;border-collapse:separate;border-spacing:0}
+  th{background:#f8fafc;font-weight:700;border-bottom:1px solid var(--border);padding:12px;text-align:left}
+  td{padding:12px;border-top:1px solid var(--border)}
+  tr:nth-child(even) td{background:#fcfcfd}
+  tfoot td{padding:12px;border-top:2px solid var(--border);font-weight:700;background:#f9fafb}
+
+  .hint{color:var(--muted);font-size:13px;margin-top:6px;display:block}
+  .section-title{margin:8px 0 14px}
+
+  /* Views */
+  .hidden{display:none}
+
+  @media(max-width:720px){
+    .row{flex-direction:column;align-items:stretch}
+    .form-grid{grid-template-columns:1fr}
+  }
+
+  /* Admin form */
+  .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="header-inner">
+    <h1 class="brand">LabDesk</h1>
+    <div>
+      <button id="adminBtn" class="btn btn-outline">Admin Login</button>
+      <button id="backBtn" class="btn btn-outline hidden">Back to Search</button>
+    </div>
+  </div>
+</header>
+
+<!-- SEARCH VIEW -->
+<main id="searchView" class="container">
+  <label for="searchBox" class="label">Search Test Name</label>
+  <div class="row">
+    <input id="searchBox" class="input" type="text" placeholder="Type test name(s). Use comma or new line for multiple…" />
+    <button id="searchBtn" class="btn btn-primary">Search</button>
+  </div>
+  <small class="hint">Tip: leave blank and press Search to show all tests.</small>
+
+  <div class="table-wrap" style="margin-top:16px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Test Name</th>
+          <th>MRP</th>
+          <th>Discount Price</th>
+          <th>You Save</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+      <tfoot>
+        <tr>
+          <td><strong>Total</strong></td>
+          <td id="totalMrp">0</td>
+          <td id="totalDiscount">0</td>
+          <td id="totalSave">0</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</main>
+
+<!-- ADMIN VIEW -->
+<main id="adminView" class="container hidden">
+  <h2 class="section-title">Admin Panel</h2>
+
+  <div class="card">
+    <div class="form-grid">
+      <input id="testName" class="input" type="text" placeholder="Test Name">
+      <input id="mrp" class="input" type="number" placeholder="MRP">
+      <input id="discount" class="input" type="number" placeholder="Discount Price">
+    </div>
+    <div class="row">
+      <button id="addBtn" class="btn btn-success">Add / Update</button>
+      <button id="saveBtn" class="btn btn-primary">Save</button>
+      <button id="deleteBtn" class="btn btn-danger">Delete</button>
+      <button id="resetBtn" class="btn btn-muted">Reset</button>
+      <button id="refreshBtn" class="btn btn-outline">Refresh</button>
+    </div>
+    <small class="hint">
+      Click a row to load into the form. “Add / Update” will create a new test or overwrite if the name already exists.
+    </small>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Test Name</th>
+          <th>MRP</th>
+          <th>Discount Price</th>
+        </tr>
+      </thead>
+      <tbody id="adminBody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+/* ---------- LocalStorage helpers ---------- */
+const STORAGE_KEY = "labdeskTests";
+function loadTests(){
+  try{ const v = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(v)?v:[]; }
+  catch{ return []; }
+}
+function saveTests(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+
+/* Seed once if empty */
+(function seedIfEmpty(){
+  if(loadTests().length===0){
+    saveTests([
+      { name:"Blood Sugar (Fasting)", mrp:150, discount:120 },
+      { name:"CBC (Complete Blood Count)", mrp:400, discount:320 },
+      { name:"X-Ray Chest", mrp:600, discount:480 },
+      { name:"Lipid Profile", mrp:900, discount:750 },
+      { name:"LFT (Liver Function Test)", mrp:800, discount:680 }
+    ]);
+  }
+})();
+
+/* ---------- DOM ---------- */
+const $ = s => document.querySelector(s);
+
+/* Views & Header buttons */
+const searchView = $("#searchView");
+const adminView  = $("#adminView");
+const adminBtn   = $("#adminBtn");
+const backBtn    = $("#backBtn");
+
+function showSearch(){ searchView.classList.remove("hidden"); adminView.classList.add("hidden"); adminBtn.classList.remove("hidden"); backBtn.classList.add("hidden"); renderSearch(loadTests()); }
+function showAdmin(){  adminView.classList.remove("hidden"); searchView.classList.add("hidden"); adminBtn.classList.add("hidden"); backBtn.classList.remove("hidden"); renderAdmin(); }
+
+/* ---------- Search page ---------- */
+const searchBox = $("#searchBox");
+const searchBtn = $("#searchBtn");
+const resultsBody = $("#resultsBody");
+const totalMrpEl = $("#totalMrp");
+const totalDiscountEl = $("#totalDiscount");
+const totalSaveEl = $("#totalSave");
+
+function parseQueries(text){
+  return text.split(/[\n,]/g).map(s=>s.trim().toLowerCase()).filter(Boolean);
+}
+function fmt(n){
+  const num = Number(n);
+  return Number.isFinite(num) ? (num % 1 === 0 ? String(num) : num.toFixed(2)) : "0";
+}
+function renderSearch(list){
+  resultsBody.innerHTML = "";
+  let tMrp=0, tDisc=0, tSave=0;
+  list.forEach(t=>{
+    const save = Number(t.mrp)-Number(t.discount);
+    tMrp+=Number(t.mrp); tDisc+=Number(t.discount); tSave+=save;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${t.name}</td><td>${fmt(t.mrp)}</td><td>${fmt(t.discount)}</td><td>${fmt(save)}</td>`;
+    resultsBody.appendChild(tr);
+  });
+  totalMrpEl.textContent = fmt(tMrp);
+  totalDiscountEl.textContent = fmt(tDisc);
+  totalSaveEl.textContent = fmt(tSave);
+}
+function runSearch(){
+  const all = loadTests();
+  const q = (searchBox.value||"").trim();
+  if(!q){ renderSearch(all); highlightSearch(); return; }
+  const parts = parseQueries(q);
+  const matches = all.filter(t => parts.some(p => t.name.toLowerCase().includes(p)));
+  renderSearch(matches);
+  highlightSearch();
+}
+function highlightSearch(){
+  searchBox.style.borderColor = "#0d6efd";
+  setTimeout(()=> searchBox.style.borderColor = "", 240);
+}
+if(searchBtn){ searchBtn.addEventListener("click", runSearch); }
+if(searchBox){ searchBox.addEventListener("keydown", e=>{ if(e.key==="Enter") runSearch(); }); }
+
+/* ---------- Admin login / back ---------- */
+if(adminBtn){
+  adminBtn.addEventListener("click", ()=>{
+    const code = prompt("Enter Admin Code:");
+    if(code==="5566") showAdmin();
+    else if(code!==null) alert("Incorrect code!");
+  });
+}
+if(backBtn){ backBtn.addEventListener("click", showSearch); }
+
+/* ---------- Admin page ---------- */
+const adminBody = $("#adminBody");
+const addBtn = $("#addBtn");
+const saveBtn = $("#saveBtn");
+const deleteBtn = $("#deleteBtn");
+const resetBtn = $("#resetBtn");
+const refreshBtn = $("#refreshBtn");
+
+function renderAdmin(){
+  const tests = loadTests();
+  adminBody.innerHTML = "";
+  tests.forEach(t=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${t.name}</td><td>${fmt(t.mrp)}</td><td>${fmt(t.discount)}</td>`;
+    tr.addEventListener("click", ()=>{
+      $("#testName").value = t.name;
+      $("#mrp").value = t.mrp;
+      $("#discount").value = t.discount;
+    });
+    adminBody.appendChild(tr);
+  });
+}
+
+function readForm(){
+  return {
+    name: ($("#testName").value||"").trim(),
+    mrp: Number($("#mrp").value),
+    discount: Number($("#discount").value)
+  };
+}
+
+if(addBtn){
+  addBtn.addEventListener("click", ()=>{
+    const {name,mrp,discount}=readForm();
+    if(!name || !Number.isFinite(mrp) || !Number.isFinite(discount)){
+      alert("Please fill Test Name, MRP and Discount Price correctly.");
+      return;
+    }
+    const list = loadTests();
+    const idx = list.findIndex(t=>t.name.toLowerCase()===name.toLowerCase());
+    const item = {name, mrp, discount};
+    if(idx>=0){ list[idx]=item; } else { list.push(item); }
+    saveTests(list);
+    renderAdmin();
+    alert(idx>=0 ? "Updated." : "Added.");
+    $("#testName").value=""; $("#mrp").value=""; $("#discount").value="";
+  });
+}
+
+if(saveBtn){ saveBtn.addEventListener("click", ()=> alert("All changes are already saved.")); }
+
+if(deleteBtn){
+  deleteBtn.addEventListener("click", ()=>{
+    const name = prompt("Enter the exact Test Name to delete:");
+    if(!name) return;
+    const list = loadTests();
+    const filtered = list.filter(t=>t.name.toLowerCase()!==name.toLowerCase());
+    if(filtered.length===list.length){ alert("No matching test found."); return; }
+    saveTests(filtered); renderAdmin(); alert("Deleted.");
+  });
+}
+
+if(resetBtn){
+  resetBtn.addEventListener("click", ()=>{
+    if(confirm("This will remove ALL tests. Continue?")){
+      saveTests([]); renderAdmin(); alert("All tests cleared.");
+    }
+  });
+}
+if(refreshBtn){ refreshBtn.addEventListener("click", renderAdmin); }
+
+/* Initial view */
+showSearch(); // start on search; shows all tests initially
+</script>
+</body>
+</html>
